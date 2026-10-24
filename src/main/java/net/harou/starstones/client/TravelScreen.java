@@ -320,9 +320,14 @@ public class TravelScreen extends Screen {
 		graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, face);
 	}
 
+	// Holding shift shows the letters as Latin ones, the keys to type them
+	private Component letter(int letter) {
+		return minecraft.hasShiftDown() ? Component.literal(String.valueOf(Address.latin(letter))) : Address.glyph(letter);
+	}
+
 	// A glyph scaled up, centred on the point
 	private void glyph(GuiGraphicsExtractor graphics, int letter, float centerX, float centerY, float scale, int color) {
-		Component glyph = Address.glyph(letter);
+		Component glyph = letter(letter);
 		graphics.pose()
 			.pushMatrix();
 		graphics.pose()
@@ -343,7 +348,7 @@ public class TravelScreen extends Screen {
 		int[] widths = new int[Address.LENGTH];
 		float total = gap * (Address.LENGTH - 1);
 		for (int i = 0; i < Address.LENGTH; i++) {
-			widths[i] = font.width(Address.glyph(ownAddress.letter(i)));
+			widths[i] = font.width(letter(ownAddress.letter(i)));
 			total += widths[i] * scale;
 		}
 		float seconds = Util.getMillis() / 1000f;
