@@ -299,7 +299,7 @@ public class StarTravel {
 		// A stone that is gone frees its address
 		if (!(targetLevel.getBlockEntity(target.pos()) instanceof StarstoneBlockEntity stone)
 			|| !address.equals(stone.getAddress())) {
-			registry.release(address, target);
+			StarstoneBlockEntity.forgetStale(targetLevel.getServer(), address, target);
 			return new Failure.UnknownAddress();
 		}
 

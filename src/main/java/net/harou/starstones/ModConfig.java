@@ -27,7 +27,7 @@ public class ModConfig {
 
 	// Client
 
-	/** Show known Starstones as waypoints in Xaero's Minimap and World Map */
+	/** Show known Starstones as waypoints in Xaero's Minimap and World Map, or JourneyMap */
 	public boolean mapWaypoints = true;
 
 	// Server
@@ -46,6 +46,8 @@ public class ModConfig {
 	public Transport leashedMobs = Transport.ENABLED;
 	/** Whether pets that follow their owner (wolves, cats, parrots) travel along. When they can't, they stay. */
 	public Transport pets = Transport.ENABLED;
+	/** Show where Starstones stand on BlueMap's web map (without their addresses) */
+	public boolean blueMapMarkers = true;
 
 	public enum Transport {
 		ENABLED,

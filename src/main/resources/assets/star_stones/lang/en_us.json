@@ -46,5 +46,8 @@
   "star_stones.config.section.client": "Client",
   "star_stones.config.section.server": "Server",
   "star_stones.config.option.mapWaypoints": "Map waypoints",
-  "star_stones.config.option.mapWaypoints.tooltip": "Show the Starstones you placed, used or arrived at as waypoints in Xaero's Minimap and World Map, or JourneyMap."
+  "star_stones.config.option.mapWaypoints.tooltip": "Show the Starstones you placed, used or arrived at as waypoints in Xaero's Minimap and World Map, or JourneyMap.",
+  "star_stones.config.option.blueMapMarkers": "BlueMap markers",
+  "star_stones.config.option.blueMapMarkers.tooltip": "Show where Starstones stand on BlueMap's web map, without their addresses.",
+  "star_stones.stale_stone": "[Star Stones] The Starstone %s at %s %s %s (%s) was gone without freeing its address. It is freed now, but this should not happen."
 }

@@ -63,6 +63,11 @@ dependencies {
 	// Uncomment to test in the dev game
 	// localRuntime "maven.modrinth:journeymap:${project.journeymap_version}"
 
+	// Optional: Starstones as markers on BlueMap's web map
+	compileOnly "maven.modrinth:bluemap:${project.bluemap_version}"
+	// Uncomment to test in the dev game
+	// localRuntime "maven.modrinth:bluemap:${project.bluemap_version}"
+
 	// Optional: Carry On can pick up and move Starstones (they keep their address)
 	compileOnly "maven.modrinth:carry-on:${project.carry_on_version}"
 	localRuntime "maven.modrinth:carry-on:${project.carry_on_version}"

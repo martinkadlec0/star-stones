@@ -1,5 +1,7 @@
 package net.harou.starstones.client;
 
+import java.util.stream.IntStream;
+
 import org.jetbrains.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -30,6 +32,11 @@ public class StarstoneRenderer implements BlockEntityRenderer<StarstoneBlockEnti
 	private static final float GLYPH_Y = 1 + 5 / 16f;
 	private static final float FACE_OFFSET = 5 / 16f + .002f;
 	private static final float GLYPH_SCALE = 6 / 16f / 8;
+	// Made once: every visible stone draws four of them each frame
+	private static final FormattedCharSequence[] GLYPHS = IntStream.range(0, Address.LETTERS)
+		.mapToObj(letter -> Address.glyph(letter)
+			.getVisualOrderText())
+		.toArray(FormattedCharSequence[]::new);
 
 	public static class RenderState extends BlockEntityRenderState {
 		@Nullable
@@ -63,8 +70,7 @@ public class StarstoneRenderer implements BlockEntityRenderer<StarstoneBlockEnti
 	public static void submitGlyphs(Address address, PoseStack poseStack, SubmitNodeCollector collector) {
 		Font font = Minecraft.getInstance().font;
 		for (int i = 0; i < SIDES.length; i++) {
-			FormattedCharSequence glyph = Address.glyph(address.letter(i))
-				.getVisualOrderText();
+			FormattedCharSequence glyph = GLYPHS[address.letter(i)];
 			poseStack.pushPose();
 			poseStack.translate(.5f, GLYPH_Y, .5f);
 			poseStack.rotateDegrees(Axis.YP, -SIDES[i].toYRot());

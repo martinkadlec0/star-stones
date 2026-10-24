@@ -85,6 +85,7 @@ public class ConfigScreen extends Screen {
 		addBool(rows, "interdimensional", config.interdimensional, v -> config.interdimensional = v);
 		addTransport(rows, "leashedMobs", config.leashedMobs, v -> config.leashedMobs = v);
 		addTransport(rows, "pets", config.pets, v -> config.pets = v);
+		addBool(rows, "blueMapMarkers", config.blueMapMarkers, v -> config.blueMapMarkers = v);
 
 		body = layout.addToContents(new ScrollableLayout(minecraft, options, layout.getContentHeight()));
 

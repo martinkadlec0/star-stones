@@ -4,22 +4,26 @@ import java.util.Objects;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.harou.starstones.StarStones;
 import net.harou.starstones.address.Address;
 import net.harou.starstones.address.StarstoneRegistry;
 import net.harou.starstones.map.KnownStone;
 import net.harou.starstones.map.KnownStones;
 import net.harou.starstones.registry.ModBlockEntities;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -69,6 +73,10 @@ public class StarstoneBlockEntity extends BlockEntity {
 		Address claimed = registry.claim(address, here, serverLevel.getRandom());
 		if (carried && address.equals(claimed))
 			KnownStones.placed(server, new KnownStone(address, here));
+		// Only one stone fits here: other addresses here belong to stones that are gone
+		for (Address other : registry.addressesAt(here))
+			if (!other.equals(claimed))
+				forgetStale(server, other, here);
 		// Null when all addresses are taken: a copied stone must not keep another stone's address
 		if (Objects.equals(claimed, address))
 			return;
@@ -86,9 +94,10 @@ public class StarstoneBlockEntity extends BlockEntity {
 	}
 
 	/**
-	 * Carry On picks a stone up by removing this block entity first, while the block stays (and never calls
-	 * {@link #preRemoveSideEffects}). Breaking the block removes the block entity after the block, unloading keeps it in
-	 * the chunk, and replacing it puts the new one there.
+	 * Every way a stone goes away ends here: removing the block removes its block entity afterwards, even for /setblock and
+	 * /fill, which skip {@link #preRemoveSideEffects}. Carry On picks a stone up by removing this block entity first, while
+	 * the block stays. Unloading keeps the block entity in the chunk while it is removed, and replacing it puts the new
+	 * one there.
 	 */
 	@Override
 	public void setRemoved() {
@@ -99,9 +108,44 @@ public class StarstoneBlockEntity extends BlockEntity {
 		LevelChunk chunk = serverLevel.getChunkSource()
 			.getChunkNow(SectionPos.blockToSectionCoord(worldPosition.getX()),
 				SectionPos.blockToSectionCoord(worldPosition.getZ()));
-		if (chunk != null && chunk.getBlockState(worldPosition)
-			.is(getBlockState().getBlock()) && chunk.getBlockEntity(worldPosition, LevelChunk.EntityCreationType.CHECK) == null)
+		// The map itself: looking a removed block entity up drops it from the map, which unloading is going through
+		if (chunk == null || chunk.getBlockEntities()
+			.get(worldPosition) != null)
+			return;
+		if (chunk.getBlockState(worldPosition)
+			.is(getBlockState().getBlock()))
 			pickedUp(serverLevel);
+		else if (address != null)
+			forget(serverLevel.getServer(), address, GlobalPos.of(serverLevel.dimension(), worldPosition));
+	}
+
+	/**
+	 * Frees the address of a stone that is gone, and everyone online forgets it.
+	 */
+	public static void forget(MinecraftServer server, Address address, GlobalPos pos) {
+		if (StarstoneRegistry.get(server)
+			.release(address, pos))
+			KnownStones.removed(server, new KnownStone(address, pos));
+	}
+
+	/**
+	 * Like {@link #forget}, for a stone that went away without freeing its address. That shouldn't happen, so it is
+	 * logged and operators online are told.
+	 */
+	public static void forgetStale(MinecraftServer server, Address address, GlobalPos pos) {
+		StarStones.LOGGER.warn("Forgetting Starstone {} at {}: it is not there anymore", address.latin(), pos);
+		BlockPos blockPos = pos.pos();
+		Component message = Component.translatable("star_stones.stale_stone", address.latin(), blockPos.getX(),
+			blockPos.getY(), blockPos.getZ(), pos.dimension()
+				.identifier()
+				.toString())
+			.withStyle(ChatFormatting.YELLOW);
+		for (ServerPlayer player : server.getPlayerList()
+			.getPlayers())
+			if (player.permissions()
+				.hasPermission(Permissions.COMMANDS_GAMEMASTER))
+				player.sendSystemMessage(message);
+		forget(server, address, pos);
 	}
 
 	/**
@@ -120,17 +164,6 @@ public class StarstoneBlockEntity extends BlockEntity {
 			StarstoneRegistry.get(serverLevel.getServer())
 				.pickUp(address, here);
 			KnownStones.pickedUp(serverLevel.getServer(), new KnownStone(address, here));
-		}
-	}
-
-	@Override
-	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		super.preRemoveSideEffects(pos, state);
-		if (address != null && level instanceof ServerLevel serverLevel) {
-			GlobalPos globalPos = GlobalPos.of(serverLevel.dimension(), pos);
-			StarstoneRegistry.get(serverLevel.getServer())
-				.release(address, globalPos);
-			KnownStones.removed(serverLevel.getServer(), new KnownStone(address, globalPos));
 		}
 	}
 

@@ -44,6 +44,7 @@ public class StarstoneRegistry extends SavedData {
 		new SavedDataType<>(StarStones.asResource("starstones"), StarstoneRegistry::new, CODEC, null);
 
 	private final Map<Address, GlobalPos> stones = new HashMap<>();
+	private int changes;
 	// Picked up with Carry On, registered at the position they were picked up from
 	private final Set<Address> carried = new HashSet<>();
 
@@ -65,6 +66,19 @@ public class StarstoneRegistry extends SavedData {
 			.toList();
 	}
 
+	@Override
+	public void setDirty() {
+		super.setDirty();
+		changes++;
+	}
+
+	/**
+	 * Goes up with every change, for things that follow the stones (the BlueMap markers).
+	 */
+	public int changes() {
+		return changes;
+	}
+
 	public static StarstoneRegistry get(MinecraftServer server) {
 		return server.getDataStorage()
 			.computeIfAbsent(TYPE);
@@ -73,6 +87,18 @@ public class StarstoneRegistry extends SavedData {
 	@Nullable
 	public GlobalPos find(Address address) {
 		return stones.get(address);
+	}
+
+	/**
+	 * The addresses registered at a position: one, unless stones there went away without freeing theirs.
+	 */
+	public List<Address> addressesAt(GlobalPos pos) {
+		return stones.entrySet()
+			.stream()
+			.filter(entry -> entry.getValue()
+				.equals(pos))
+			.map(Map.Entry::getKey)
+			.toList();
 	}
 
 	public boolean isCarried(Address address) {
@@ -130,12 +156,15 @@ public class StarstoneRegistry extends SavedData {
 
 	/**
 	 * Frees the address, if it still belongs to the stone at that position.
+	 *
+	 * @return whether it did
 	 */
-	public void release(Address address, GlobalPos pos) {
-		if (stones.remove(address, pos)) {
-			carried.remove(address);
-			setDirty();
-		}
+	public boolean release(Address address, GlobalPos pos) {
+		if (!stones.remove(address, pos))
+			return false;
+		carried.remove(address);
+		setDirty();
+		return true;
 	}
 
 }
