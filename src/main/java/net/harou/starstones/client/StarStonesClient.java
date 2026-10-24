@@ -8,12 +8,14 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.harou.starstones.ModConfig;
 import net.harou.starstones.client.compat.CarryOnClientSupport;
 import net.harou.starstones.client.map.ClientKnownStones;
+import net.harou.starstones.item.StarScrollItem;
 import net.harou.starstones.network.KnownStonesPacket;
 import net.harou.starstones.network.OpenTravelScreenPacket;
 import net.harou.starstones.network.StoneDiscoveredPacket;
 import net.harou.starstones.network.StoneRemovedPacket;
 import net.harou.starstones.network.TravelResultPacket;
 import net.harou.starstones.registry.ModBlockEntities;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 
 public class StarStonesClient implements ClientModInitializer {
@@ -23,6 +25,8 @@ public class StarStonesClient implements ClientModInitializer {
 		ModConfig.load();
 		BlockEntityRenderers.register(ModBlockEntities.STARSTONE, StarstoneRenderer::new);
 		StarstoneItemModel.register();
+		StarScrollItem.showLatin = () -> Minecraft.getInstance()
+			.hasShiftDown();
 		if (FabricLoader.getInstance()
 			.isModLoaded("carryon"))
 			CarryOnClientSupport.init();

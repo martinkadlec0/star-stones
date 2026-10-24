@@ -334,7 +334,10 @@ public class TravelScreen extends Screen {
 			.translate(centerX, centerY);
 		graphics.pose()
 			.scale(scale, scale);
-		graphics.text(font, glyph, -font.width(glyph) / 2, -4, color, false);
+		// The width includes a pixel of spacing after the letter, and letters are 7 pixels tall
+		graphics.pose()
+			.translate(-(font.width(glyph) - 1) / 2f, -3.5f);
+		graphics.text(font, glyph, 0, 0, color, false);
 		graphics.pose()
 			.popMatrix();
 	}

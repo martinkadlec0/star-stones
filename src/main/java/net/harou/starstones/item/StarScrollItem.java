@@ -1,5 +1,6 @@
 package net.harou.starstones.item;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 import net.harou.starstones.address.Address;
@@ -32,6 +33,9 @@ import net.minecraft.world.level.Level;
 public class StarScrollItem extends Item {
 
 	private static final int USE_TICKS = 32;
+
+	/** Whether the tooltip shows the address in Latin letters (while Shift is held); set by the client */
+	public static BooleanSupplier showLatin = () -> false;
 
 	public StarScrollItem(Properties properties) {
 		super(properties);
@@ -113,7 +117,7 @@ public class StarScrollItem extends Item {
 		Address address = itemStack.get(ModDataComponents.ADDRESS);
 		if (address == null)
 			return;
-		builder.accept(address.spacedGlyphs()
+		builder.accept((showLatin.getAsBoolean() ? Component.literal(address.latin()) : address.spacedGlyphs())
 			.withColor(Address.GLYPH_COLOR));
 	}
 

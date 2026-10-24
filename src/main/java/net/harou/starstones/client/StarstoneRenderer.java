@@ -76,7 +76,8 @@ public class StarstoneRenderer implements BlockEntityRenderer<StarstoneBlockEnti
 			poseStack.rotateDegrees(Axis.YP, -SIDES[i].toYRot());
 			poseStack.translate(0, 0, FACE_OFFSET);
 			poseStack.scale(GLYPH_SCALE, -GLYPH_SCALE, GLYPH_SCALE);
-			collector.submitText(poseStack, -font.width(glyph) / 2f, -4, glyph, false, Font.DisplayMode.POLYGON_OFFSET,
+			// The width includes a pixel of spacing after the letter, and letters are 7 pixels tall
+			collector.submitText(poseStack, -(font.width(glyph) - 1) / 2f, -3.5f, glyph, false, Font.DisplayMode.POLYGON_OFFSET,
 				LightCoordsUtil.FULL_BRIGHT, 0xFF000000 | Address.GLYPH_COLOR, 0, 0);
 			poseStack.popPose();
 		}
