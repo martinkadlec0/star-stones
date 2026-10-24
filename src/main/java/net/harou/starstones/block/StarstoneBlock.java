@@ -9,6 +9,7 @@ import net.harou.starstones.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -114,6 +115,13 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 		level.setBlockAndUpdate(above, state.setValue(HALF, DoubleBlockHalf.UPPER)
 			.setValue(WATERLOGGED, level.getFluidState(above)
 				.is(Fluids.WATER)));
+		// The placer knows the stone; runs after it claimed its address (queued when it joined the level)
+		if (by instanceof ServerPlayer player && level instanceof ServerLevel serverLevel)
+			serverLevel.getServer()
+				.execute(() -> {
+					if (level.getBlockEntity(pos) instanceof StarstoneBlockEntity stone)
+						stone.discover(player);
+				});
 	}
 
 	@Override
@@ -204,6 +212,8 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 		else
 			player.getInventory()
 				.placeItemBackInInventory(scroll, Prediction.SERVER_ONLY);
+		if (player instanceof ServerPlayer serverPlayer)
+			stone.discover(serverPlayer);
 		level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1, 1);
 		level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1, 1);
 		return InteractionResult.SUCCESS;
@@ -215,8 +225,10 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 		if (!(level.getBlockEntity(lowerPos(state, pos)) instanceof StarstoneBlockEntity stone)
 			|| stone.getAddress() == null)
 			return InteractionResult.FAIL;
-		if (player instanceof ServerPlayer serverPlayer)
+		if (player instanceof ServerPlayer serverPlayer) {
+			stone.discover(serverPlayer);
 			ServerPlayNetworking.send(serverPlayer, new OpenTravelScreenPacket(stone.getBlockPos(), stone.getAddress()));
+		}
 		return InteractionResult.SUCCESS;
 	}
 

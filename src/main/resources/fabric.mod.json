@@ -33,6 +33,8 @@
 		"fabric-api": "*"
 	},
 	"suggests": {
-		"modmenu": "*"
+		"modmenu": "*",
+		"xaerominimap": "*",
+		"xaeroworldmap": "*"
 	}
 }

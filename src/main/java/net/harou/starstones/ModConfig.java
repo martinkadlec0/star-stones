@@ -12,7 +12,8 @@ import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Server settings in config/star_stones.json, read when a server (or singleplayer world) starts.
+ * Settings in config/star_stones.json: client settings, read when the game starts, and server settings, read when a
+ * server (or singleplayer world) starts.
  */
 public class ModConfig {
 
@@ -23,6 +24,13 @@ public class ModConfig {
 		.resolve(StarStones.ID + ".json");
 
 	private static ModConfig instance = new ModConfig();
+
+	// Client
+
+	/** Show known Starstones as waypoints in Xaero's Minimap and World Map */
+	public boolean mapWaypoints = true;
+
+	// Server
 
 	/** Whether travelling from a Starstone costs experience. Scrolls are always free. */
 	public boolean xpCost = true;

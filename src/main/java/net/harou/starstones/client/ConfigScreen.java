@@ -72,6 +72,10 @@ public class ConfigScreen extends Screen {
 			.columnSpacing(LABEL_GAP);
 		GridLayout.RowHelper rows = options.createRowHelper(2);
 
+		addSection(rows, "star_stones.config.section.client");
+		addBool(rows, "mapWaypoints", config.mapWaypoints, v -> config.mapWaypoints = v);
+
+		addSection(rows, "star_stones.config.section.server");
 		addBool(rows, "xpCost", config.xpCost, v -> config.xpCost = v);
 		addNumber(rows, "xpPerBlock", String.valueOf(config.xpPerBlock), DECIMAL,
 			(c, v) -> c.xpPerBlock = Double.parseDouble(v));
@@ -113,6 +117,16 @@ public class ConfigScreen extends Screen {
 		body.arrangeElements();
 		body.setMaxHeight(layout.getContentHeight());
 		layout.arrangeElements();
+	}
+
+	private void addSection(GridLayout.RowHelper rows, String key) {
+		// Only as wide as the text: the grid spreads a spanning cell's width over its columns, which would widen the input
+		// column
+		StringWidget section = new StringWidget(Component.translatable(key)
+			.withStyle(ChatFormatting.GOLD), font);
+		section.setHeight(ROW_HEIGHT);
+		rows.addChild(section, 2, rows.newCellSettings()
+			.paddingTop(4));
 	}
 
 	private void addLabel(GridLayout.RowHelper rows, String name) {
@@ -179,9 +193,12 @@ public class ConfigScreen extends Screen {
 			option.setter.accept(config, option.box.getValue());
 		config.clamp();
 		ModConfig.save(config);
-		// The settings only matter on the server: apply them right away in singleplayer and on an opened LAN world
+		// Server settings apply right away in singleplayer and on an opened LAN world; on a remote server only the client
+		// settings change
 		if (minecraft.getConnection() == null || minecraft.hasSingleplayerServer())
 			ModConfig.set(config);
+		else
+			ModConfig.get().mapWaypoints = config.mapWaypoints;
 		onClose();
 	}
 

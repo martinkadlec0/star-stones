@@ -305,6 +305,7 @@ public class StarTravel {
 		ServerLevel sourceLevel = player.level();
 		Vec3 source = player.position();
 		group.teleport(target.pos(), side);
+		stone.discover(player);
 		StarstoneBlock.pulseObservers(targetLevel, target.pos());
 		effects(sourceLevel, source);
 		effects(targetLevel, Vec3.atBottomCenterOf(target.pos()

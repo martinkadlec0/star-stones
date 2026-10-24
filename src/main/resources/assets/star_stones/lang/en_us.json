@@ -11,7 +11,7 @@
   "star_stones.travel.same_stone": "That is the address of this Starstone",
   "star_stones.travel.blocked": "There is no room next to that Starstone",
   "star_stones.config.title": "Star Stones Settings",
-  "star_stones.config.serverNote": "Settings apply to singleplayer and worlds you host",
+  "star_stones.config.serverNote": "Server settings apply to singleplayer and worlds you host",
   "star_stones.config.option.xpCost": "Travel costs experience",
   "star_stones.config.option.xpCost.tooltip": "Whether travelling from a Starstone costs experience points. Without enough, the rest is paid with health (up to 8 hearts), which can kill. Scrolls are always free, and so are creative and spectator mode.",
   "star_stones.config.option.xpPerBlock": "Experience points per block",
@@ -41,5 +41,9 @@
   "commands.star_stones.invalid_address": "An address is four letters from A to Z",
   "commands.star_stones.unknown_address": "No Starstone has this address",
   "stat.star_stones.starstone_jumps": "Starstone jumps",
-  "stat.star_stones.scroll_jumps": "Star Scrolls read"
+  "stat.star_stones.scroll_jumps": "Star Scrolls read",
+  "star_stones.config.section.client": "Client",
+  "star_stones.config.section.server": "Server",
+  "star_stones.config.option.mapWaypoints": "Map waypoints",
+  "star_stones.config.option.mapWaypoints.tooltip": "Show the Starstones you placed, used or arrived at as waypoints in Xaero's Minimap and World Map."
 }

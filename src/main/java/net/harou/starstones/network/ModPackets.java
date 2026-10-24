@@ -14,6 +14,12 @@ public class ModPackets {
 			.register(OpenTravelScreenPacket.TYPE, OpenTravelScreenPacket.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay()
 			.register(TravelResultPacket.TYPE, TravelResultPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay()
+			.register(KnownStonesPacket.TYPE, KnownStonesPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay()
+			.register(StoneDiscoveredPacket.TYPE, StoneDiscoveredPacket.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay()
+			.register(StoneRemovedPacket.TYPE, StoneRemovedPacket.STREAM_CODEC);
 	}
 
 }
