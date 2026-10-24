@@ -38,7 +38,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -54,7 +53,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
 
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-	public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+	// Our own type instead of the vanilla one doors use, which Carry On refuses to carry
+	public static final EnumProperty<StarstoneHalf> HALF = EnumProperty.create("half", StarstoneHalf.class);
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
 	private static final VoxelShape LOWER_SHAPE = Shapes.or(box(0, 0, 0, 16, 2, 16), box(1, 2, 1, 15, 4, 15),
@@ -66,7 +66,7 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 		super(properties);
 		registerDefaultState(stateDefinition.any()
 			.setValue(FACING, Direction.NORTH)
-			.setValue(HALF, DoubleBlockHalf.LOWER)
+			.setValue(HALF, StarstoneHalf.LOWER)
 			.setValue(WATERLOGGED, false));
 	}
 
@@ -77,12 +77,12 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return state.getValue(HALF) == DoubleBlockHalf.UPPER ? UPPER_SHAPE : LOWER_SHAPE;
+		return state.getValue(HALF) == StarstoneHalf.UPPER ? UPPER_SHAPE : LOWER_SHAPE;
 	}
 
 	@Override
 	public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-		return state.getValue(HALF) == DoubleBlockHalf.LOWER ? new StarstoneBlockEntity(pos, state) : null;
+		return state.getValue(HALF) == StarstoneHalf.LOWER ? new StarstoneBlockEntity(pos, state) : null;
 	}
 
 	@Override
@@ -91,7 +91,7 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 	}
 
 	public static BlockPos lowerPos(BlockState state, BlockPos pos) {
-		return state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+		return state.getValue(HALF) == StarstoneHalf.UPPER ? pos.below() : pos;
 	}
 
 	// --- Placing and breaking, like doors ---
@@ -109,12 +109,20 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 				.is(Fluids.WATER));
 	}
 
+	// The upper half comes with the lower one however that is placed: by hand, carried with Carry On, by commands
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+		super.onPlace(state, level, pos, oldState, movedByPiston);
+		BlockPos above = pos.above();
+		if (state.getValue(HALF) == StarstoneHalf.LOWER && !oldState.is(this) && !level.getBlockState(above)
+			.is(this))
+			level.setBlockAndUpdate(above, state.setValue(HALF, StarstoneHalf.UPPER)
+				.setValue(WATERLOGGED, level.getFluidState(above)
+					.is(Fluids.WATER)));
+	}
+
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack itemStack) {
-		BlockPos above = pos.above();
-		level.setBlockAndUpdate(above, state.setValue(HALF, DoubleBlockHalf.UPPER)
-			.setValue(WATERLOGGED, level.getFluidState(above)
-				.is(Fluids.WATER)));
 		// The placer knows the stone; runs after it claimed its address (queued when it joined the level)
 		if (by instanceof ServerPlayer player && level instanceof ServerLevel serverLevel)
 			serverLevel.getServer()
@@ -126,10 +134,13 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 
 	@Override
 	protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-		if (state.getValue(HALF) == DoubleBlockHalf.LOWER)
-			return true;
+		// The lower half needs room for the upper one (or has it already)
+		if (state.getValue(HALF) == StarstoneHalf.LOWER) {
+			BlockState above = level.getBlockState(pos.above());
+			return above.is(this) || above.canBeReplaced();
+		}
 		BlockState below = level.getBlockState(pos.below());
-		return below.is(this) && below.getValue(HALF) == DoubleBlockHalf.LOWER;
+		return below.is(this) && below.getValue(HALF) == StarstoneHalf.LOWER;
 	}
 
 	@Override
@@ -138,10 +149,13 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 		if (state.getValue(WATERLOGGED))
 			ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 
-		DoubleBlockHalf half = state.getValue(HALF);
-		// The other half was removed: remove this one too
-		if (directionToNeighbour == (half == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN)
-			&& !(neighbourState.is(this) && neighbourState.getValue(HALF) != half))
+		StarstoneHalf half = state.getValue(HALF);
+		// The other half was removed: remove this one too. Only a lower half that stands in the world: Carry On updates the
+		// shape of a carried stone before placing it, when its upper half doesn't exist yet
+		if (directionToNeighbour == (half == StarstoneHalf.LOWER ? Direction.UP : Direction.DOWN)
+			&& !(neighbourState.is(this) && neighbourState.getValue(HALF) != half)
+			&& (half == StarstoneHalf.UPPER || level.getBlockState(pos)
+				.is(this)))
 			return Blocks.AIR.defaultBlockState();
 		return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
 	}
@@ -149,11 +163,11 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 		// Breaking the upper half in creative (or without a pickaxe) must not drop the stone from the lower half
-		if (!level.isClientSide() && state.getValue(HALF) == DoubleBlockHalf.UPPER
+		if (!level.isClientSide() && state.getValue(HALF) == StarstoneHalf.UPPER
 			&& (player.preventsBlockDrops() || !player.hasCorrectToolForDrops(state))) {
 			BlockPos below = pos.below();
 			BlockState belowState = level.getBlockState(below);
-			if (belowState.is(this) && belowState.getValue(HALF) == DoubleBlockHalf.LOWER) {
+			if (belowState.is(this) && belowState.getValue(HALF) == StarstoneHalf.LOWER) {
 				level.setBlock(below, belowState.getFluidState()
 					.is(Fluids.WATER) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(),
 					Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
@@ -188,15 +202,14 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 	@Override
 	protected InteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player,
 		InteractionHand hand, BlockHitResult hitResult) {
-		if (itemStack.is(ModItems.BLANK_SCROLL))
+		// Inscribed scrolls are rewritten with this stone's address
+		if (itemStack.is(ModItems.BLANK_SCROLL) || itemStack.is(ModItems.STAR_SCROLL))
 			return inscribe(itemStack, state, level, pos, player, hand);
-		// Inscribed scrolls are read (used) instead
-		if (itemStack.is(ModItems.STAR_SCROLL))
-			return InteractionResult.PASS;
 		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
-	private InteractionResult inscribe(ItemStack blank, BlockState state, Level level, BlockPos pos, Player player,
+	// One scroll of the stack, blank or inscribed, gets this stone's address
+	private InteractionResult inscribe(ItemStack held, BlockState state, Level level, BlockPos pos, Player player,
 		InteractionHand hand) {
 		if (!(level.getBlockEntity(lowerPos(state, pos)) instanceof StarstoneBlockEntity stone)
 			|| stone.getAddress() == null)
@@ -206,8 +219,8 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 
 		ItemStack scroll = new ItemStack(ModItems.STAR_SCROLL);
 		scroll.set(ModDataComponents.ADDRESS, stone.getAddress());
-		blank.consume(1, player);
-		if (blank.isEmpty())
+		held.consume(1, player);
+		if (held.isEmpty())
 			player.setItemInHand(hand, scroll);
 		else
 			player.getInventory()
@@ -250,7 +263,7 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 
 	@Override
 	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-		if (state.getValue(HALF) != DoubleBlockHalf.UPPER || random.nextInt(3) != 0)
+		if (state.getValue(HALF) != StarstoneHalf.UPPER || random.nextInt(3) != 0)
 			return;
 		level.addParticle(ParticleTypes.ENCHANT, pos.getX() + .5 + (random.nextDouble() - .5) * 1.5,
 			pos.getY() + .5 + random.nextDouble(), pos.getZ() + .5 + (random.nextDouble() - .5) * 1.5, 0, -.5, 0);

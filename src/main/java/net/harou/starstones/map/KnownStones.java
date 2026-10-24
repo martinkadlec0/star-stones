@@ -11,6 +11,7 @@ import net.harou.starstones.address.StarstoneRegistry;
 import net.harou.starstones.network.KnownStonesPacket;
 import net.harou.starstones.network.StoneDiscoveredPacket;
 import net.harou.starstones.network.StoneRemovedPacket;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -42,19 +43,51 @@ public class KnownStones {
 	}
 
 	/**
-	 * Sends the player the stones they know that still stand, forgetting the ones that are gone.
+	 * Sends the player the stones they know that still stand, where they stand now (stones moved with Carry On keep
+	 * their address), forgetting the ones that are gone. Carried stones are remembered but not sent.
 	 */
 	public static void onJoin(ServerPlayer player) {
 		StarstoneRegistry registry = StarstoneRegistry.get(player.level()
 			.getServer());
 		List<KnownStone> known = player.getAttachedOrElse(KNOWN, List.of());
-		List<KnownStone> standing = known.stream()
-			.filter(stone -> stone.pos()
-				.equals(registry.find(stone.address())))
-			.toList();
-		if (standing.size() != known.size())
-			player.setAttached(KNOWN, standing);
-		ServerPlayNetworking.send(player, new KnownStonesPacket(standing));
+		List<KnownStone> existing = new ArrayList<>();
+		for (KnownStone stone : known) {
+			GlobalPos pos = registry.find(stone.address());
+			if (pos != null)
+				existing.add(new KnownStone(stone.address(), pos));
+		}
+		if (!existing.equals(known))
+			player.setAttached(KNOWN, List.copyOf(existing));
+		ServerPlayNetworking.send(player, new KnownStonesPacket(existing.stream()
+			.filter(stone -> !registry.isCarried(stone.address()))
+			.toList()));
+	}
+
+	/**
+	 * A stone was picked up with Carry On: players online who know it stop seeing it on their map, but remember it.
+	 */
+	public static void pickedUp(MinecraftServer server, KnownStone stone) {
+		for (ServerPlayer player : server.getPlayerList()
+			.getPlayers())
+			if (knows(player, stone))
+				ServerPlayNetworking.send(player, new StoneRemovedPacket(stone));
+	}
+
+	/**
+	 * A carried stone was placed and kept its address: players online who know it see it where it is now.
+	 */
+	public static void placed(MinecraftServer server, KnownStone stone) {
+		for (ServerPlayer player : server.getPlayerList()
+			.getPlayers())
+			if (knows(player, stone))
+				discover(player, stone);
+	}
+
+	private static boolean knows(ServerPlayer player, KnownStone stone) {
+		return player.getAttachedOrElse(KNOWN, List.<KnownStone> of())
+			.stream()
+			.anyMatch(other -> other.address()
+				.equals(stone.address()));
 	}
 
 	/**

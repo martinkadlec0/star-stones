@@ -53,11 +53,17 @@ public class StarstoneRenderer implements BlockEntityRenderer<StarstoneBlockEnti
 
 	@Override
 	public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-		if (state.address == null)
-			return;
+		if (state.address != null)
+			submitGlyphs(state.address, poseStack, collector);
+	}
+
+	/**
+	 * Draws the glyphs in the space of the lower block (the item model uses the same).
+	 */
+	public static void submitGlyphs(Address address, PoseStack poseStack, SubmitNodeCollector collector) {
 		Font font = Minecraft.getInstance().font;
 		for (int i = 0; i < SIDES.length; i++) {
-			FormattedCharSequence glyph = Address.glyph(state.address.letter(i))
+			FormattedCharSequence glyph = Address.glyph(address.letter(i))
 				.getVisualOrderText();
 			poseStack.pushPose();
 			poseStack.translate(.5f, GLYPH_Y, .5f);

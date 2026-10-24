@@ -36,6 +36,10 @@ dependencies {
 	compileOnly "maven.modrinth:xaeros-minimap:${project.xaeros_minimap_version}"
 	localRuntime "maven.modrinth:xaeros-minimap:${project.xaeros_minimap_version}"
 	localRuntime "maven.modrinth:xaeros-world-map:${project.xaeros_world_map_version}"
+
+	// Optional: Carry On can pick up and move Starstones (they keep their address)
+	compileOnly "maven.modrinth:carry-on:${project.carry_on_version}"
+	localRuntime "maven.modrinth:carry-on:${project.carry_on_version}"
 }
 
 processResources {

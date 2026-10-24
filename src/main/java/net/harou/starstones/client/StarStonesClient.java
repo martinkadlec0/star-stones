@@ -4,7 +4,9 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.loader.api.FabricLoader;
 import net.harou.starstones.ModConfig;
+import net.harou.starstones.client.compat.CarryOnClientSupport;
 import net.harou.starstones.client.map.ClientKnownStones;
 import net.harou.starstones.network.KnownStonesPacket;
 import net.harou.starstones.network.OpenTravelScreenPacket;
@@ -20,6 +22,10 @@ public class StarStonesClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ModConfig.load();
 		BlockEntityRenderers.register(ModBlockEntities.STARSTONE, StarstoneRenderer::new);
+		StarstoneItemModel.register();
+		if (FabricLoader.getInstance()
+			.isModLoaded("carryon"))
+			CarryOnClientSupport.init();
 
 		ClientPlayNetworking.registerGlobalReceiver(OpenTravelScreenPacket.TYPE, (packet, context) -> context.client().gui
 			.setScreen(new TravelScreen(packet.stone(), packet.address())));

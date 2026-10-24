@@ -63,6 +63,13 @@ public class StarTravel {
 			}
 		}
 
+		// The stone was picked up (with Carry On) and keeps its address until it is placed again
+		record Away() implements Failure {
+			public Component message() {
+				return Component.translatable("star_stones.travel.away");
+			}
+		}
+
 		record SameStone() implements Failure {
 			public Component message() {
 				return Component.translatable("star_stones.travel.same_stone");
@@ -171,11 +178,13 @@ public class StarTravel {
 		TargetCheck check, Payment payment) {
 		MinecraftServer server = player.level()
 			.getServer();
-		GlobalPos target = StarstoneRegistry.get(server)
-			.find(address);
+		StarstoneRegistry registry = StarstoneRegistry.get(server);
+		GlobalPos target = registry.find(address);
 		ServerLevel targetLevel = target == null ? null : server.getLevel(target.dimension());
 		if (target == null || targetLevel == null)
 			return CompletableFuture.completedFuture(new Failure.UnknownAddress());
+		if (registry.isCarried(address))
+			return CompletableFuture.completedFuture(new Failure.Away());
 		if (!ModConfig.get().interdimensional && targetLevel != player.level())
 			return CompletableFuture.completedFuture(new Failure.Interdimensional());
 		Failure early = check.check(target);
@@ -283,11 +292,14 @@ public class StarTravel {
 	@Nullable
 	private static Failure teleport(ServerPlayer player, Address address, GlobalPos target, ServerLevel targetLevel,
 		Vec3 petArea, Supplier<@Nullable Failure> payment) {
+		// Picked up while the destination loaded
+		StarstoneRegistry registry = StarstoneRegistry.get(targetLevel.getServer());
+		if (registry.isCarried(address))
+			return new Failure.Away();
 		// A stone that is gone frees its address
 		if (!(targetLevel.getBlockEntity(target.pos()) instanceof StarstoneBlockEntity stone)
 			|| !address.equals(stone.getAddress())) {
-			StarstoneRegistry.get(targetLevel.getServer())
-				.release(address, target);
+			registry.release(address, target);
 			return new Failure.UnknownAddress();
 		}
 

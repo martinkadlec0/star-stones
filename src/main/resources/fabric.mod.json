@@ -26,6 +26,12 @@
 			"net.harou.starstones.client.ModMenuIntegration"
 		]
 	},
+	"mixins": [
+		{
+			"config": "star_stones.client.mixins.json",
+			"environment": "client"
+		}
+	],
 	"depends": {
 		"fabricloader": ">=${loader_version}",
 		"minecraft": ">=${min_minecraft_version} <${restrict_minecraft_version}",
@@ -35,6 +41,7 @@
 	"suggests": {
 		"modmenu": "*",
 		"xaerominimap": "*",
-		"xaeroworldmap": "*"
+		"xaeroworldmap": "*",
+		"carryon": "*"
 	}
 }

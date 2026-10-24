@@ -8,7 +8,9 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.harou.starstones.command.StarstonesCommand;
+import net.harou.starstones.compat.CarryOnSupport;
 import net.harou.starstones.map.KnownStones;
 import net.harou.starstones.network.ModPackets;
 import net.harou.starstones.registry.ModBlockEntities;
@@ -37,6 +39,9 @@ public class StarStones implements ModInitializer {
 		ModPackets.init();
 		ModStats.init();
 		KnownStones.init();
+		if (FabricLoader.getInstance()
+			.isModLoaded("carryon"))
+			CarryOnSupport.init();
 		ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> KnownStones.onJoin(listener.player));
 		CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> StarstonesCommand
 			.register(dispatcher));

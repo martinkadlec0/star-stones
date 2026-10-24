@@ -8,6 +8,7 @@
   "star_stones.screen.clear": "Clear",
   "star_stones.screen.travel": "Travel",
   "star_stones.travel.unknown_address": "No Starstone answers this address",
+  "star_stones.travel.away": "The Starstone at this address is being moved",
   "star_stones.travel.same_stone": "That is the address of this Starstone",
   "star_stones.travel.blocked": "There is no room next to that Starstone",
   "star_stones.config.title": "Star Stones Settings",

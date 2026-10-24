@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
+    "type": "star_stones:starstone",
     "model": "star_stones:item/starstone"
   }
 }
