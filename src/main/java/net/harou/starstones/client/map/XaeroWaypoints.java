@@ -22,20 +22,22 @@ import xaero.hud.minimap.world.container.MinimapWorldRootContainer;
  * Known Starstones as third-party waypoints in Xaero's Minimap (Xaero's World Map shows them too). Only loaded when
  * Xaero's Minimap is installed. The client option hides them without removing them.
  */
-public class XaeroWaypoints {
+public class XaeroWaypoints implements MapWaypoints {
 
 	private static final Identifier ORIGIN = StarStones.asResource("starstones");
 
 	@Nullable
-	private static MinimapSession filledSession;
+	private MinimapSession filledSession;
 
-	public static void tick(Collection<KnownStone> stones) {
+	@Override
+	public void tick(Collection<KnownStone> stones) {
 		MinimapSession session = BuiltInHudModules.MINIMAP.getCurrentSession();
 		if (session != null && session != filledSession)
 			resync(stones);
 	}
 
-	public static void resync(Collection<KnownStone> stones) {
+	@Override
+	public void resync(Collection<KnownStone> stones) {
 		MinimapSession session = BuiltInHudModules.MINIMAP.getCurrentSession();
 		filledSession = session;
 		if (session == null)
@@ -45,10 +47,11 @@ public class XaeroWaypoints {
 		for (MinimapWorldContainer container : root.getSubContainers())
 			container.getThirdPartyWaypointManager()
 				.clearOrigin(ORIGIN);
-		stones.forEach(XaeroWaypoints::add);
+		stones.forEach(this::add);
 	}
 
-	public static void add(KnownStone stone) {
+	@Override
+	public void add(KnownStone stone) {
 		ThirdPartyWaypoints waypoints = waypoints(stone);
 		if (waypoints == null)
 			return;
@@ -62,7 +65,8 @@ public class XaeroWaypoints {
 			WaypointColor.AQUA, WaypointPurpose.NORMAL));
 	}
 
-	public static void remove(KnownStone stone) {
+	@Override
+	public void remove(KnownStone stone) {
 		ThirdPartyWaypoints waypoints = waypoints(stone);
 		if (waypoints != null)
 			waypoints.remove(stone.address()

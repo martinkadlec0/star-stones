@@ -24,6 +24,9 @@
 		],
 		"modmenu": [
 			"net.harou.starstones.client.ModMenuIntegration"
+		],
+		"journeymap": [
+			"net.harou.starstones.client.map.StarStonesJourneyMapPlugin"
 		]
 	},
 	"mixins": [
@@ -42,6 +45,7 @@
 		"modmenu": "*",
 		"xaerominimap": "*",
 		"xaeroworldmap": "*",
+		"journeymap": "*",
 		"carryon": "*"
 	}
 }

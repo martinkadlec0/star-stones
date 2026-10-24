@@ -109,13 +109,14 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 				.is(Fluids.WATER));
 	}
 
-	// The upper half comes with the lower one however that is placed: by hand, carried with Carry On, by commands
+	// The upper half comes with the lower one however that is placed: by hand, carried with Carry On, by commands (which
+	// don't check for room, so never in place of another block)
 	@Override
 	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
 		BlockPos above = pos.above();
-		if (state.getValue(HALF) == StarstoneHalf.LOWER && !oldState.is(this) && !level.getBlockState(above)
-			.is(this))
+		if (state.getValue(HALF) == StarstoneHalf.LOWER && !oldState.is(this) && level.getBlockState(above)
+			.canBeReplaced())
 			level.setBlockAndUpdate(above, state.setValue(HALF, StarstoneHalf.UPPER)
 				.setValue(WATERLOGGED, level.getFluidState(above)
 					.is(Fluids.WATER)));

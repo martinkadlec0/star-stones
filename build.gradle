@@ -23,6 +23,22 @@ repositories {
 	}
 }
 
+configurations {
+	journeymap {
+		transitive = false
+	}
+}
+
+// JourneyMap ships its API inside its jar, and there is none for 26.3 on its Maven: compile against that one
+def extractJourneyMapApi = tasks.register('extractJourneyMapApi', Copy) {
+	from({ zipTree(configurations.journeymap.singleFile) }) {
+		include 'META-INF/jars/journeymap-api-*.jar'
+		eachFile { path = name }
+	}
+	into layout.buildDirectory.dir('journeymap-api')
+	includeEmptyDirs = false
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.dev_loader_version}"
@@ -34,8 +50,18 @@ dependencies {
 
 	// Optional: Starstones as waypoints in Xaero's Minimap (and World Map)
 	compileOnly "maven.modrinth:xaeros-minimap:${project.xaeros_minimap_version}"
-	localRuntime "maven.modrinth:xaeros-minimap:${project.xaeros_minimap_version}"
-	localRuntime "maven.modrinth:xaeros-world-map:${project.xaeros_world_map_version}"
+	// Uncomment to test in the dev game
+	// localRuntime "maven.modrinth:xaeros-minimap:${project.xaeros_minimap_version}"
+	// localRuntime "maven.modrinth:xaeros-world-map:${project.xaeros_world_map_version}"
+
+	// Optional: Starstones as waypoints in JourneyMap
+	journeymap "maven.modrinth:journeymap:${project.journeymap_version}"
+	compileOnly fileTree(layout.buildDirectory.dir('journeymap-api')) {
+		include '*.jar'
+		builtBy extractJourneyMapApi
+	}
+	// Uncomment to test in the dev game
+	// localRuntime "maven.modrinth:journeymap:${project.journeymap_version}"
 
 	// Optional: Carry On can pick up and move Starstones (they keep their address)
 	compileOnly "maven.modrinth:carry-on:${project.carry_on_version}"
