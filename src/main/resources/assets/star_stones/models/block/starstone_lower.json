@@ -1,0 +1,218 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"stone": "star_stones:block/starstone_stone",
+		"trim": "star_stones:block/starstone_trim",
+		"panel": "star_stones:block/starstone_panel",
+		"particle": "star_stones:block/starstone_stone"
+	},
+	"elements": [
+		{
+			"name": "plinth",
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				2,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						7,
+						16,
+						9
+					],
+					"texture": "#trim"
+				},
+				"east": {
+					"uv": [
+						0,
+						7,
+						16,
+						9
+					],
+					"texture": "#trim"
+				},
+				"south": {
+					"uv": [
+						0,
+						7,
+						16,
+						9
+					],
+					"texture": "#trim"
+				},
+				"west": {
+					"uv": [
+						0,
+						7,
+						16,
+						9
+					],
+					"texture": "#trim"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#trim"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#trim"
+				}
+			}
+		},
+		{
+			"name": "step",
+			"from": [
+				1,
+				2,
+				1
+			],
+			"to": [
+				15,
+				4,
+				15
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						1,
+						7,
+						15,
+						9
+					],
+					"texture": "#trim"
+				},
+				"east": {
+					"uv": [
+						1,
+						7,
+						15,
+						9
+					],
+					"texture": "#trim"
+				},
+				"south": {
+					"uv": [
+						1,
+						7,
+						15,
+						9
+					],
+					"texture": "#trim"
+				},
+				"west": {
+					"uv": [
+						1,
+						7,
+						15,
+						9
+					],
+					"texture": "#trim"
+				},
+				"up": {
+					"uv": [
+						1,
+						1,
+						15,
+						15
+					],
+					"texture": "#trim"
+				},
+				"down": {
+					"uv": [
+						1,
+						1,
+						15,
+						15
+					],
+					"texture": "#trim"
+				}
+			}
+		},
+		{
+			"name": "pillar",
+			"from": [
+				3,
+				4,
+				3
+			],
+			"to": [
+				13,
+				16,
+				13
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						3,
+						2,
+						13,
+						14
+					],
+					"texture": "#stone"
+				},
+				"east": {
+					"uv": [
+						3,
+						2,
+						13,
+						14
+					],
+					"texture": "#stone"
+				},
+				"south": {
+					"uv": [
+						3,
+						2,
+						13,
+						14
+					],
+					"texture": "#stone"
+				},
+				"west": {
+					"uv": [
+						3,
+						2,
+						13,
+						14
+					],
+					"texture": "#stone"
+				},
+				"up": {
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					],
+					"texture": "#stone"
+				},
+				"down": {
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					],
+					"texture": "#stone"
+				}
+			}
+		}
+	]
+}

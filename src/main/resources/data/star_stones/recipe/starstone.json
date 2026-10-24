@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "E": "minecraft:echo_shard",
+    "B": "minecraft:sculk",
+    "O": "minecraft:obsidian"
+  },
+  "pattern": [
+    " A ",
+    "BEB",
+    "OOO"
+  ],
+  "result": {
+    "id": "star_stones:starstone"
+  }
+}
