@@ -16,14 +16,19 @@ import net.harou.starstones.network.StoneRemovedPacket;
 import net.harou.starstones.network.TravelResultPacket;
 import net.harou.starstones.registry.ModBlockEntities;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.core.WritableRegistry;
 
 public class StarStonesClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
 		ModConfig.load();
-		BlockEntityRenderers.register(ModBlockEntities.STARSTONE, StarstoneRenderer::new);
+		BlockEntityRenderers.register(
+			(WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+			ModBlockEntities.STARSTONE, StarstoneRenderer::new);
 		StarstoneItemModel.register();
 		StarScrollItem.showLatin = () -> Minecraft.getInstance()
 			.hasShiftDown();

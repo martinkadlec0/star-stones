@@ -4,18 +4,21 @@ import java.util.Comparator;
 import java.util.Map;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 
 import net.harou.starstones.address.Address;
 import net.harou.starstones.address.StarstoneRegistry;
 import net.harou.starstones.travel.StarTravel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -34,24 +37,26 @@ public class StarstonesCommand {
 	private static final SimpleCommandExceptionType UNKNOWN_ADDRESS =
 		new SimpleCommandExceptionType(Component.translatable("commands.star_stones.unknown_address"));
 
+	// The addresses of all Starstones, in Latin letters
+	private static final SuggestionProvider<CommandSourceStack> ADDRESSES = SuggestionProviders.serverOnly(
+		(server, context, builder) -> SuggestionContext.suggest(StarstoneRegistry.get(server)
+			.stones()
+			.keySet()
+			.stream()
+			.map(Address::latin), builder));
+
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("starstones")
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("list")
 				.executes(StarstonesCommand::list))
 			.then(Commands.literal("find")
-				.then(Commands.argument("address", StringArgumentType.word())
-					.suggests((context, builder) -> SharedSuggestionProvider.suggest(registry(context.getSource()).stones()
-						.keySet()
-						.stream()
-						.map(Address::latin), builder))
+				.then(Commands.argument("address", StringArgument.word())
+					.suggests(ADDRESSES)
 					.executes(StarstonesCommand::find)))
 			.then(Commands.literal("tp")
-				.then(Commands.argument("address", StringArgumentType.word())
-					.suggests((context, builder) -> SharedSuggestionProvider.suggest(registry(context.getSource()).stones()
-						.keySet()
-						.stream()
-						.map(Address::latin), builder))
+				.then(Commands.argument("address", StringArgument.word())
+					.suggests(ADDRESSES)
 					.executes(StarstonesCommand::teleport))));
 	}
 
@@ -99,7 +104,7 @@ public class StarstonesCommand {
 	}
 
 	private static Address address(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-		Address address = Address.parse(StringArgumentType.getString(context, "address"));
+		Address address = Address.parse(StringArgument.getString(context, "address"));
 		if (address == null)
 			throw INVALID_ADDRESS.create();
 		return address;

@@ -29,7 +29,7 @@ configurations {
 	}
 }
 
-// JourneyMap ships its API inside its jar, and there is none for 26.3 on its Maven: compile against that one
+// JourneyMap ships its API inside its jar, and its Maven has none for current Minecraft versions: compile against that one
 def extractJourneyMapApi = tasks.register('extractJourneyMapApi', Copy) {
 	from({ zipTree(configurations.journeymap.singleFile) }) {
 		include 'META-INF/jars/journeymap-api-*.jar'

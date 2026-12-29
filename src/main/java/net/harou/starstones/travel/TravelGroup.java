@@ -20,7 +20,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -30,6 +29,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -222,7 +222,7 @@ public class TravelGroup {
 	private Vec3 freeSpot(Entity entity, List<BlockPos> spots, Set<BlockPos> taken) {
 		for (BlockPos pos : spots) {
 			if (taken.contains(pos) || targetLevel.getFluidState(pos)
-				.is(FluidTags.LAVA))
+				.is(Fluids.LAVA))
 				continue;
 			Vec3 spot = standingSpot(pos);
 			if (spot == null || !targetLevel.noCollision(entity, arrivalBox(entity, spot)))

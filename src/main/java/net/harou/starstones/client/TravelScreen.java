@@ -189,7 +189,7 @@ public class TravelScreen extends Screen {
 		status = result.message()
 			.orElse(null);
 		minecraft.getSoundManager()
-			.play(SimpleSoundInstance.forUI(SoundEvents.RESPAWN_ANCHOR_DEPLETE, 1));
+			.play(SimpleSoundInstance.forUI(SoundEvents.RESPAWN_ANCHOR_DEPLETE));
 	}
 
 	@Override
@@ -227,7 +227,7 @@ public class TravelScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		// Night sky with the two rings behind the keys
 		sky(graphics);
 		band(graphics, 0, 5, OUTER_BAND);
@@ -245,7 +245,7 @@ public class TravelScreen extends Screen {
 				graphics.fill(x + 2, y + 2, x + 6, y + 6, LAMP_SHINE);
 		}
 
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(graphics);
 
 		if (status != null)
 			graphics.centeredText(font, status, left + PANEL_WIDTH / 2, top + PANEL_HEIGHT - 16, ERROR);
@@ -377,8 +377,8 @@ public class TravelScreen extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-			bevel(graphics, getX(), getY(), width, height, KEY_LIGHT, KEY_SHADOW, isHovered() ? KEY_HOVER : KEY_FACE);
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+			bevel(graphics, getX(), getY(), width, height, KEY_LIGHT, KEY_SHADOW, isHighlighted() ? KEY_HOVER : KEY_FACE);
 			drawFace(graphics);
 		}
 
@@ -400,14 +400,13 @@ public class TravelScreen extends Screen {
 
 		// Part of the address entered so far: pressed into the panel, the glyph lit like the ones on the stone
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-			float partialTicks) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			if (!entered.contains(letter)) {
-				super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
+				super.extractWidgetRenderState(graphics);
 				return;
 			}
 			int x = getX(), y = getY();
-			bevel(graphics, x, y, width, height, KEY_SHADOW, KEY_LIGHT, isHovered() ? PRESSED_HOVER : PRESSED_FACE);
+			bevel(graphics, x, y, width, height, KEY_SHADOW, KEY_LIGHT, isHighlighted() ? PRESSED_HOVER : PRESSED_FACE);
 			float pulse = .5f + .5f * Mth.sin(Util.getMillis() / 300f + letter);
 			glyph(graphics, letter, x + width / 2f + 1, y + height / 2f + 1, 2, ARGB.srgbLerp(pulse, GLYPH, RUNE_BRIGHT));
 		}
@@ -454,9 +453,9 @@ public class TravelScreen extends Screen {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 			boolean ready = canTravel();
-			int face = !ready ? 0xFF5A1C1C : isHovered() ? 0xFFEE3A30 : 0xFFD12A24;
+			int face = !ready ? 0xFF5A1C1C : isHighlighted() ? 0xFFEE3A30 : 0xFFD12A24;
 			// While the jump is on its way, the button throbs from dim to glowing
 			float throb = 0;
 			if (waiting) {

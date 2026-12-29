@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -20,7 +20,7 @@ public class ModBlocks {
 		.mapColor(MapColor.DEEPSLATE)
 		.strength(5, 1200)
 		.requiresCorrectToolForDrops()
-		.sound(SoundType.POLISHED_DEEPSLATE)
+		.sound(BlockSoundSets.POLISHED_DEEPSLATE)
 		.lightLevel(state -> 7)
 		.pushReaction(PushReaction.IMMOVEABLE));
 

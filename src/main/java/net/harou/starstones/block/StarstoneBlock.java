@@ -106,7 +106,7 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 		return defaultBlockState().setValue(FACING, context.getHorizontalDirection()
 				.getOpposite())
 			.setValue(WATERLOGGED, level.getFluidState(pos)
-				.is(Fluids.WATER));
+				.isSourceOfType(Fluids.WATER));
 	}
 
 	// The upper half comes with the lower one however that is placed: by hand, carried with Carry On, by commands (which
@@ -119,7 +119,7 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 			.canBeReplaced())
 			level.setBlockAndUpdate(above, state.setValue(HALF, StarstoneHalf.UPPER)
 				.setValue(WATERLOGGED, level.getFluidState(above)
-					.is(Fluids.WATER)));
+					.isSourceOfType(Fluids.WATER)));
 	}
 
 	@Override
@@ -180,7 +180,7 @@ public class StarstoneBlock extends BaseEntityBlock implements SimpleWaterlogged
 
 	@Override
 	protected FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Override
